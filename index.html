@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BFR College Draft Board</title>
+<meta name="description" content="Top 200 Division I hitters and pitchers for the 2027 MLB Draft, with BFR grades and draft-day chances. By Daniel Davis, Braves Farm Report.">
+<style>
+:root{--navy:#17335F;--red:#D62828;--ink:#1b2430;--muted:#5d6878;--line:#d9dee5;--bg:#f5f7fa;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+header{background:var(--navy);color:#fff;padding:18px 16px 0}
+.wrap{max-width:1080px;margin:0 auto}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+h1{margin:4px 0 2px;font-size:24px}
+.sub{font-size:13px;opacity:.85;margin-bottom:14px}
+.redbar{height:4px;background:var(--red)}
+nav{display:flex;gap:4px}
+nav button{flex:0 0 auto;background:transparent;border:0;color:#fff;opacity:.75;font:600 15px Arial;padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{opacity:1;border-bottom-color:var(--red)}
+main{padding:14px 16px 40px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.controls input,.controls select{font:15px Arial;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.controls input{flex:1 1 220px}
+.count{font-size:12px;color:var(--muted);margin:0 0 8px 2px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:38px 1fr 56px;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover{background:#f0f3f8}
+.rk{font-weight:700;color:var(--navy);font-size:17px;text-align:center}
+.nm{font-weight:700;font-size:15px}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+.draft{margin-top:6px;display:flex;align-items:center;gap:8px}
+.bar{flex:1;max-width:220px;height:8px;border-radius:4px;background:#e8ebf0;display:flex;overflow:hidden}
+.bar i{display:block;height:100%}
+.d1{background:var(--red)}.d2{background:var(--navy)}.d3{background:#8fa3c0}
+.dlab{font-size:12px;color:var(--muted);white-space:nowrap}
+.gr{justify-self:end;width:52px;text-align:center;border-radius:6px;padding:7px 0;font-weight:700;font-size:17px;color:#fff;background:var(--navy)}
+.gr small{display:block;font-size:9px;font-weight:400;letter-spacing:.06em;opacity:.85}
+.xcols{display:none}
+@media(min-width:820px){
+ .row{grid-template-columns:44px 1.6fr 1fr 1fr 64px}
+ .xcols{display:contents}
+ .xc{font-size:13px;color:var(--ink)}
+ .xc b{display:block;font-size:11px;color:var(--muted);font-weight:400}
+ .head{display:grid;grid-template-columns:44px 1.6fr 1fr 1fr 64px;gap:10px;padding:8px 12px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);background:#fafbfc}
+}
+@media(max-width:819px){.head{display:none}}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:0 0 10px 2px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+/* player sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;border-radius:14px 14px 0 0;z-index:11;display:none;padding:0 0 28px}
+@media(min-width:820px){.sheet{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:720px;border-radius:12px;max-height:88vh}}
+.sh-top{background:var(--navy);color:#fff;padding:16px 18px;position:sticky;top:0}
+.sh-top .x{float:right;background:transparent;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.sh-top h2{margin:0;font-size:21px}
+.sh-top .meta{color:#dfe6f1}
+.sec{padding:14px 18px 4px}
+.sec h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin:0 0 10px;border-bottom:2px solid var(--red);display:inline-block;padding-bottom:3px}
+.big{display:flex;gap:12px;flex-wrap:wrap}
+.tile{flex:1 1 120px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tile .v{font-size:26px;font-weight:700;color:var(--navy)}
+.tile .l{font-size:12px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.day{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.day .v{font-size:19px;font-weight:700}
+.day .l{font-size:11px;color:var(--muted)}
+.pbar{display:grid;grid-template-columns:92px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.pbar .t{height:10px;background:#e8ebf0;border-radius:5px;overflow:hidden}
+.pbar .t i{display:block;height:100%;background:var(--navy)}
+.pbar .n{text-align:right;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.st{border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+.st .v{font-weight:700;font-size:15px}.st .l{font-size:11px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+/* about */
+.about{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 18px 16px;line-height:1.55;font-size:15px}
+.about h2{color:var(--navy);font-size:18px;margin:18px 0 6px}
+.about table{border-collapse:collapse;width:100%;font-size:14px}
+.about td,.about th{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+footer{font-size:12px;color:var(--muted);text-align:center;padding:10px 16px 30px;line-height:1.5}
+footer a,.about a{color:var(--navy)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand">Braves Farm Report</div>
+ <h1>BFR College Draft Board</h1>
+ <div class="sub" id="sub"></div>
+ <nav><button data-t="hitters" class="on">Hitters</button><button data-t="pitchers">Pitchers</button><button data-t="about">How it works</button></nav>
+</div></header>
+<div class="redbar"></div>
+<main class="wrap">
+ <div id="board">
+  <div class="controls">
+   <input id="q" type="search" placeholder="Search player or school" aria-label="Search player or school">
+   <select id="pos" aria-label="Position"></select>
+   <select id="sort" aria-label="Sort">
+    <option value="rank">Sort: BFR Grade</option>
+    <option value="order">Sort: Model draft order</option>
+    <option value="d1">Sort: Day 1 chance</option>
+   </select>
+  </div>
+  <div class="legend"><span><i class="d1"></i>Day 1 (Rds 1–2)</span><span><i class="d2"></i>Day 2 (Rds 3–10)</span><span><i class="d3"></i>Day 3 (Rds 11–20)</span></div>
+  <div class="count" id="count"></div>
+  <div class="list" id="list"></div>
+ </div>
+ <div id="about" class="about" hidden></div>
+</main>
+<footer>
+ By Daniel Davis · Braves Farm Report · Independent research, not affiliated with MLB, the NCAA or any team.<br>
+ Data: NCAA box scores and play-by-play via <a href="https://github.com/sportsdataverse/baseballr-data">baseballr-data</a> (MIT license) · MLB draft results via MLB Stats API.
+</footer>
+<div class="sheet-bg" id="bg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<script>
+let DATA;
+const $=s=>document.querySelector(s);
+const pct=x=>x==null?'–':Math.round(x*100)+'%';
+const f3=x=>x==null?'–':x.toFixed(3).replace(/^0/,'');
+let tab='hitters',open=null;
+function setSub(){$('#sub').textContent=`2027 MLB Draft · Division I · Top 200 hitters and 200 pitchers · Updated ${new Date(DATA.meta.updated+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`}
+function posOptions(){
+ const ps=[...new Set(DATA[tab].map(p=>p.pos))].filter(Boolean).sort();
+ $('#pos').innerHTML='<option value="">All positions</option>'+ps.map(p=>`<option>${p}</option>`).join('');
+}
+function gradeColor(g){return g>=90?'#0f2547':g>=80?'#17335F':g>=70?'#3f5d8c':'#7489ab'}
+function render(){
+ const q=$('#q').value.trim().toLowerCase(),pos=$('#pos').value,s=$('#sort').value;
+ let L=DATA[tab].filter(p=>(!q||(p.name+' '+p.team+' '+p.school).toLowerCase().includes(q))&&(!pos||p.pos===pos));
+ if(s==='order')L=[...L].sort((a,b)=>a.draft.order-b.draft.order);
+ if(s==='d1')L=[...L].sort((a,b)=>b.draft.d1-a.draft.d1);
+ $('#count').textContent=`${L.length} players`;
+ const H=tab==='hitters';
+ const head=`<div class="head"><div>Rank</div><div>Player · draft-day chances</div><div>${H?'2026 slash · wRC+':'2026 IP · SIERA'}</div><div>${H?'Hit / Power / Speed':'Stuff / Control'}</div><div style="text-align:right">Grade</div></div>`;
+ $('#list').innerHTML=head+L.map(p=>{
+  const d=p.draft,st=p.stats;
+  const x=H?`${f3(st.AVG)}/${f3(st.OBP)}/${f3(st.SLG)}<b>wRC+ ${st.wRCp} · ${st.WAR.toFixed(1)} WAR</b>`:`${st.IP} IP · ${st.ERA.toFixed(2)} ERA<b>SIERA ${st.SIERA.toFixed(2)} · ${st.WAR.toFixed(1)} WAR</b>`;
+  const t=H?`${p.tools.Hit} / ${p.tools.Power} / ${p.tools.Speed}<b>tool grades</b>`:`${p.tools.Stuff} / ${p.tools.Control}<b>tool grades</b>`;
+  return `<div class="row" data-r="${p.rank}"><div class="rk">${p.rank}</div>
+  <div><div class="nm">${p.name}</div><div class="meta">${p.pos} · ${p.school} · ${p.cls}</div>
+   <div class="draft"><div class="bar" title="Day 1 ${pct(d.d1)}, Day 2 ${pct(d.d2)}, Day 3 ${pct(d.d3)}"><i class="d1" style="width:${d.d1*100}%"></i><i class="d2" style="width:${d.d2*100}%"></i><i class="d3" style="width:${d.d3*100}%"></i></div><span class="dlab">Drafted ${pct(d.p)}</span></div></div>
+  <div class="xcols"><div class="xc">${x}</div><div class="xc">${t}</div></div>
+  <div class="gr" style="background:${gradeColor(p.grade)}">${Math.round(p.grade)}<small>GRADE</small></div></div>`}).join('')||'<div class="row"><div></div><div class="meta">No players match.</div></div>';
+}
+function bars(obj){return Object.entries(obj).map(([k,v])=>`<div class="pbar"><span>${k}</span><div class="t"><i style="width:${v}%"></i></div><span class="n">${v}</span></div>`).join('')}
+function showPlayer(r){
+ const p=DATA[tab].find(x=>x.rank===r);if(!p)return;const H=tab==='hitters',d=p.draft,s=p.stats;
+ const signTxt={'Standard':'Standard: rising juniors usually sign near slot value (median 97% of slot, 2021–26).','Senior sign':'Senior sign: rising seniors usually sign below slot (median 58% of slot), which helps teams on Day 2.'}[p.sign]||'';
+ const statList=H?[['G',s.G],['PA',s.PA],['AVG',f3(s.AVG)],['OBP',f3(s.OBP)],['SLG',f3(s.SLG)],['HR',s.HR],['SB',s.SB],['wOBA',f3(s.wOBA)],['wRC+',s.wRCp],['K%',pct(s.Kp)],['BB%',pct(s.BBp)],['ISO',f3(s.ISO)],['WAR',s.WAR]]
+  :[['G',s.G],['GS',s.GS],['IP',s.IP],['ERA',s.ERA],['FIP',s.FIP],['xFIP',s.xFIP],['SIERA',s.SIERA],['Adj. SIERA',s.SIERAadj],['K%',pct(s.Kp)],['BB%',pct(s.BBp)],['WAR',s.WAR]];
+ $('#sheet').innerHTML=`<div class="sh-top"><button class="x" aria-label="Close">×</button><h2>${p.name}</h2><div class="meta">${p.pos} · ${p.team} · ${p.cls} in 2027${p.ht?' · '+p.ht:''}</div></div>
+ <div class="sec"><div class="big"><div class="tile"><div class="v">${Math.round(p.grade)}</div><div class="l">BFR College Grade · #${p.rank} ${H?'hitter':'pitcher'}</div></div><div class="tile"><div class="v">#${d.order}</div><div class="l">Model draft order among ${H?'hitters':'pitchers'} on this board</div></div></div></div>
+ <div class="sec"><h3>Draft-day chances</h3><div class="days"><div class="day"><div class="v" style="color:var(--red)">${pct(d.d1)}</div><div class="l">Day 1<br>Rds 1–2</div></div><div class="day"><div class="v">${pct(d.d2)}</div><div class="l">Day 2<br>Rds 3–10</div></div><div class="day"><div class="v">${pct(d.d3)}</div><div class="l">Day 3<br>Rds 11–20</div></div><div class="day"><div class="v">${pct(1-d.p)}</div><div class="l">Not<br>drafted</div></div></div>
+ <p class="note">${signTxt} Preseason projection from 2026 stats; it updates once 2027 games start.</p></div>
+ <div class="sec"><h3>Grade components</h3>${bars(p.comp)}<p class="note">Percentile vs. D1 ${H?'hitters (100+ PA)':'pitchers (20+ IP)'}; 100 is best. Blends ${p.seasons} season${p.seasons>1?'s':''}.</p></div>
+ <div class="sec"><h3>Tool grades</h3>${bars(p.tools)}<p class="note">Built from pitch-by-pitch data: ${H?'contact and swing-and-miss (Hit), park-adjusted ISO and HR per fly ball (Power), stolen-base value and infield hits (Speed).':'swinging strikes and whiffs per swing (Stuff), strike rate, first-pitch strikes and walks (Control).'}</p></div>
+ <div class="sec"><h3>2026 stats</h3><div class="stats">${statList.map(([l,v])=>`<div class="st"><div class="v">${v??'–'}</div><div class="l">${l}</div></div>`).join('')}</div>
+ ${H?`<p class="note">wRC+ and WAR adjust for park (factor ${s.PF}) and opponents faced (${s.OppF}; above 1.00 means an easier schedule).</p>`:`<p class="note">Adjusted SIERA accounts for park and the offenses faced.</p>`}</div>`;
+ $('#sheet').style.display='block';$('#bg').style.display='block';open=r;
+ $('#sheet .x').onclick=close;
+}
+function close(){$('#sheet').style.display='none';$('#bg').style.display='none';open=null}
+$('#bg').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r&&r.dataset.r)showPlayer(+r.dataset.r)});
+['q','pos','sort'].forEach(i=>$('#'+i).addEventListener('input',render));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));tab=b.dataset.t;
+ const ab=tab==='about';$('#board').hidden=ab;$('#about').hidden=!ab;
+ if(!ab){$('#q').value='';posOptions();render()}window.scrollTo(0,0)});
+$('#about').innerHTML=`
+<h2>What this is</h2>
+<p>A statistical draft board for Division I players eligible for the 2027 MLB Draft: the top 200 hitters and top 200 pitchers by BFR College Grade, each with a chance of going on each day of the draft. Everything is calculated from public data with original formulas.</p>
+<h2>BFR College Grade (0–100)</h2>
+<p>Each part of a player's game is scored as a percentile against D1 peers, then combined into one grade where 100 is best. Hitter grades are built mostly on park- and opponent-adjusted hitting, plus contact, power, approach, position, speed and age. Pitcher grades are built mostly on adjusted run-prevention skill and strikeout-minus-walk ability, plus swing-and-miss, workload, control and age. Recent seasons count most, and small samples are pulled toward average.</p>
+<h2>College-specific adjustments</h2>
+<p>Run values (RE24 linear weights), wOBA, FIP, xFIP, SIERA and WAR are rebuilt for the college run environment from every D1 play-by-play. Park factors pool 2024–2026 home and road games. An opponent-strength rating adjusts each player for the teams he actually faced, so an SEC .450 wOBA and a weak-schedule .450 aren't treated the same.</p>
+<h2>Draft-day chances</h2>
+<p>A set of models trained on every eligible player estimates the chance of being taken by several pick cut points. In a test predicting the 2026 draft from 2025 stats, Day 1 chances ranked the actual Day 1 picks with an AUC of .97–.99, and overall draft chances .89. Exact pick order is harder: stats can't see tools, signability or medicals, so the board shows chances by day rather than a single pick.</p>
+<h2>Limits</h2>
+<p>No pitch velocity, spin or exit velocity is public for college games, so tool grades rely on swing-and-miss and batted-ball results. Age uses class year when birthdates aren't available. Seniors returning in 2027 and draft-eligible sophomores are added once 2027 rosters post.</p>`;
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;setSub();posOptions();render()}).catch(()=>{$('#list').innerHTML='<div class="row"><div></div><div class="meta">Could not load the board data.</div></div>'});
+</script>
+</body>
+</html>
