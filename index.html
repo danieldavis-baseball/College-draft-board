@@ -73,6 +73,9 @@ main{padding:14px 16px 40px}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
 .st{border:1px solid var(--line);border-radius:6px;padding:7px 8px}
 .st .v{font-weight:700;font-size:15px}.st .l{font-size:11px;color:var(--muted)}
+.sgrp{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.pq{height:5px;background:#e8ebf0;border-radius:3px;overflow:hidden;margin-top:6px}.pq i{display:block;height:100%}.pq.none{background:transparent}
+.pn{font-size:11px;font-weight:700;margin-top:2px}.pn span{font-weight:400;font-size:9px}
 .note{font-size:12px;color:var(--muted);line-height:1.45}
 /* about */
 .about{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 18px 16px;line-height:1.55;font-size:15px}
@@ -135,7 +138,7 @@ function render(){
  const H=tab==='hitters';
  const head=`<div class="head"><div>Rank</div><div>Player · draft-day chances</div><div>${H?'2026 slash · wRC+':'2026 IP · SIERA'}</div><div>${H?'Hit / Power / Speed':'Stuff / Control'}</div><div style="text-align:right">Grade</div></div>`;
  $('#list').innerHTML=head+L.map(p=>{
-  const d=p.draft,st=p.stats;
+  const d=p.draft,st=p.summ;
   const x=H?`${f3(st.AVG)}/${f3(st.OBP)}/${f3(st.SLG)}<b>wRC+ ${st.wRCp} · ${st.WAR.toFixed(1)} WAR</b>`:`${st.IP} IP · ${st.ERA.toFixed(2)} ERA<b>SIERA ${st.SIERA.toFixed(2)} · ${st.WAR.toFixed(1)} WAR</b>`;
   const t=H?`${p.tools.Hit} / ${p.tools.Power} / ${p.tools.Speed}<b>tool grades</b>`:`${p.tools.Stuff} / ${p.tools.Control}<b>tool grades</b>`;
   return `<div class="row" data-r="${p.rank}"><div class="rk">${p.rank}</div>
@@ -146,18 +149,20 @@ function render(){
 }
 function bars(obj){return Object.entries(obj).map(([k,v])=>`<div class="pbar"><span>${k}</span><div class="t"><i style="width:${v}%"></i></div><span class="n">${v}</span></div>`).join('')}
 function showPlayer(r){
- const p=DATA[tab].find(x=>x.rank===r);if(!p)return;const H=tab==='hitters',d=p.draft,s=p.stats;
+ const p=DATA[tab].find(x=>x.rank===r);if(!p)return;const H=tab==='hitters',d=p.draft,s=p.summ;
  const signTxt={'Standard':'Standard: rising juniors usually sign near slot value (median 97% of slot, 2021–26).','Senior sign':'Senior sign: rising seniors usually sign below slot (median 58% of slot), which helps teams on Day 2.'}[p.sign]||'';
- const statList=H?[['G',s.G],['PA',s.PA],['AVG',f3(s.AVG)],['OBP',f3(s.OBP)],['SLG',f3(s.SLG)],['HR',s.HR],['SB',s.SB],['wOBA',f3(s.wOBA)],['wRC+',s.wRCp],['K%',pct(s.Kp)],['BB%',pct(s.BBp)],['ISO',f3(s.ISO)],['WAR',s.WAR]]
-  :[['G',s.G],['GS',s.GS],['IP',s.IP],['ERA',s.ERA],['FIP',s.FIP],['xFIP',s.xFIP],['SIERA',s.SIERA],['Adj. SIERA',s.SIERAadj],['K%',pct(s.Kp)],['BB%',pct(s.BBp)],['WAR',s.WAR]];
- $('#sheet').innerHTML=`<div class="sh-top"><button class="x" aria-label="Close">×</button><h2>${p.name}</h2><div class="meta">${p.pos} · ${p.team} · ${p.cls} in 2027${p.ht?' · '+p.ht:''}</div></div>
+ const fmt=(l,v,dec)=>v==null?'–':(l.endsWith('%')||l==='HR/FB')?(v*100).toFixed(1)+'%':dec===3?v.toFixed(3).replace(/^0(?=\.)/,''):v.toFixed(dec);
+ const pcol=q=>q>=80?'#D62828':q>=60?'#e7898a':q>=40?'#b9c2cf':q>=20?'#7f9cc7':'#17335F';
+ const groups=['Traditional','Advanced','Plate discipline'];
+ const statHTML=groups.map(g=>{const L=p.lines.filter(x=>x[3]===g);return `<div class="sgrp">${g}</div><div class="stats">${L.map(([l,v,q,_,dec])=>`<div class="st"><div class="v">${fmt(l,v,dec)}</div><div class="l">${l}</div>${q==null?'<div class="pq none"></div>':`<div class="pq"><i style="width:${Math.max(q,3)}%;background:${pcol(q)}"></i></div><div class="pn" style="color:${q>=60?'#b31e1e':q<40?'#17335F':'#5d6878'}">${q}<span>th</span></div>`}</div>`).join('')}</div>`}).join('');
+$('#sheet').innerHTML=`<div class="sh-top"><button class="x" aria-label="Close">×</button><h2>${p.name}</h2><div class="meta">${p.pos} · ${p.team} · ${p.cls} in 2027${p.ht?' · '+p.ht:''}</div></div>
  <div class="sec"><div class="big"><div class="tile"><div class="v">${Math.round(p.grade)}</div><div class="l">BFR College Grade · #${p.rank} ${H?'hitter':'pitcher'}</div></div><div class="tile"><div class="v">#${d.order}</div><div class="l">Model draft order among ${H?'hitters':'pitchers'} on this board</div></div></div></div>
  <div class="sec"><h3>Draft-day chances</h3><div class="days"><div class="day"><div class="v" style="color:var(--red)">${pct(d.d1)}</div><div class="l">Day 1<br>Rds 1–2</div></div><div class="day"><div class="v">${pct(d.d2)}</div><div class="l">Day 2<br>Rds 3–10</div></div><div class="day"><div class="v">${pct(d.d3)}</div><div class="l">Day 3<br>Rds 11–20</div></div><div class="day"><div class="v">${pct(1-d.p)}</div><div class="l">Not<br>drafted</div></div></div>
  <p class="note">${signTxt} Preseason projection from 2026 stats; it updates once 2027 games start.</p></div>
  <div class="sec"><h3>Grade components</h3>${bars(p.comp)}<p class="note">Percentile vs. D1 ${H?'hitters (100+ PA)':'pitchers (20+ IP)'}; 100 is best. Blends ${p.seasons} season${p.seasons>1?'s':''}.</p></div>
  <div class="sec"><h3>Tool grades</h3>${bars(p.tools)}<p class="note">Built from pitch-by-pitch data: ${H?'contact and swing-and-miss (Hit), park-adjusted ISO and HR per fly ball (Power), stolen-base value and infield hits (Speed).':'swinging strikes and whiffs per swing (Stuff), strike rate, first-pitch strikes and walks (Control).'}</p></div>
- <div class="sec"><h3>2026 stats</h3><div class="stats">${statList.map(([l,v])=>`<div class="st"><div class="v">${v??'–'}</div><div class="l">${l}</div></div>`).join('')}</div>
- ${H?`<p class="note">wRC+ and WAR adjust for park (factor ${s.PF}) and opponents faced (${s.OppF}; above 1.00 means an easier schedule).</p>`:`<p class="note">Adjusted SIERA accounts for park and the offenses faced.</p>`}</div>`;
+ <div class="sec"><h3>2026 stats</h3>${statHTML}<p class="note">Percentile vs. ${H?DATA.meta.peers.hitters.toLocaleString()+' D1 hitters with 100+ PA':DATA.meta.peers.pitchers.toLocaleString()+' D1 pitchers with 20+ IP'} in 2026; higher is better (red = top of D1, blue = bottom). Raw totals like games or hits allowed have no percentile.</p>
+ ${H?`<p class="note">wRC+ and WAR adjust for park (factor ${p.summ.PF}) and opponents faced (${p.summ.OppF}; above 1.00 means an easier schedule).</p>`:`<p class="note">Adjusted SIERA accounts for park and the offenses faced.</p>`}</div>`;
  $('#sheet').style.display='block';$('#bg').style.display='block';open=r;
  $('#sheet .x').onclick=close;
 }
@@ -180,7 +185,7 @@ $('#about').innerHTML=`
 <p>A set of models trained on every eligible player estimates the chance of being taken by several pick cut points. In a test predicting the 2026 draft from 2025 stats, Day 1 chances ranked the actual Day 1 picks with an AUC of .97–.99, and overall draft chances .89. Exact pick order is harder: stats can't see tools, signability or medicals, so the board shows chances by day rather than a single pick.</p>
 <h2>Limits</h2>
 <p>No pitch velocity, spin or exit velocity is public for college games, so tool grades rely on swing-and-miss and batted-ball results. Age uses class year when birthdates aren't available. Seniors returning in 2027 and draft-eligible sophomores are added once 2027 rosters post.</p>`;
-fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;setSub();posOptions();render()}).catch(()=>{$('#list').innerHTML='<div class="row"><div></div><div class="meta">Could not load the board data.</div></div>'});
+fetch('data.json').then(r=>r.json()).then(x=>{DATA=x;setSub();posOptions();render()}).catch(()=>{$('#list').innerHTML='<div class="row"><div></div><div class="meta">Could not load the board data.</div></div>'});
 </script>
 </body>
 </html>
