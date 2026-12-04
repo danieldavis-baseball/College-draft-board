@@ -15,7 +15,7 @@ header{background:var(--navy);color:#fff;padding:18px 16px 0}
 h1{margin:4px 0 2px;font-size:24px}
 .sub{font-size:13px;opacity:.85;margin-bottom:14px}
 .redbar{height:4px;background:var(--red)}
-nav{display:flex;gap:4px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;background:transparent;border:0;color:#fff;opacity:.75;font:600 15px Arial;padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer}
 nav button.on{opacity:1;border-bottom-color:var(--red)}
 main{padding:14px 16px 40px}
@@ -45,7 +45,7 @@ main{padding:14px 16px 40px}
  .xc b{display:block;font-size:11px;color:var(--muted);font-weight:400}
  .head{display:grid;grid-template-columns:44px 1.6fr 1fr 1fr 64px;gap:10px;padding:8px 12px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);background:#fafbfc}
 }
-@media(max-width:819px){.head{display:none}}
+@media(max-width:819px){.head{display:none}nav button{padding:12px 10px;font-size:14px}}
 .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:0 0 10px 2px;flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
 /* player sheet */
@@ -82,6 +82,36 @@ main{padding:14px 16px 40px}
 .about h2{color:var(--navy);font-size:18px;margin:18px 0 6px}
 .about table{border-collapse:collapse;width:100%;font-size:14px}
 .about td,.about th{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+
+/* model vs market */
+.mm-intro{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:12px}
+.mm-intro b{color:var(--navy)}
+.subnav{display:flex;gap:6px;margin:0 0 12px}
+.subnav button{font:600 13px Arial;padding:7px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:16px;cursor:pointer}
+.subnav button.on{background:var(--navy);color:#fff}
+.mrow{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}
+.mrow:first-child{border-top:0}.mrow:hover{background:#f0f3f8}
+.mrow input{margin-top:4px;width:17px;height:17px}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.bdg{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.b-Bargain{background:var(--red);color:#fff;border-color:var(--red)}.b-Upside{background:#fff;color:var(--red);border-color:var(--red)}
+.b-Markethigher{background:#e8edf5;color:var(--navy);border-color:#c5d0e2}
+.gauge{position:relative;height:10px;background:#e8ebf0;border-radius:5px;margin:8px 0 2px;max-width:320px}
+.gauge .rng{position:absolute;top:0;height:100%;background:#c9d3e3;border-radius:5px}
+.gauge .pt{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px;background:var(--red)}
+.gauge .sl{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px;background:var(--navy)}
+.glab{font-size:11px;color:var(--muted)}
+.mm-filters select{flex:1 1 140px}
+.more{margin:-4px 0 10px}.more summary{cursor:pointer;font:600 13px Arial;color:var(--navy);padding:4px 2px}.more .controls{margin-top:8px}
+.cmpbar{position:sticky;bottom:0;background:var(--navy);color:#fff;padding:10px 12px;border-radius:8px;margin-top:10px;display:none;align-items:center;gap:10px;justify-content:space-between}
+.cmpbar button{font:700 14px Arial;background:var(--red);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+.cmpbar .clr{background:transparent;border:1px solid #fff}
+ul.ev{margin:0;padding-left:18px;font-size:14px;line-height:1.5}ul.ev li{margin:4px 0}
+.counter{border-left:4px solid var(--navy);background:#f3f6fa;padding:8px 12px;font-size:14px;line-height:1.5;border-radius:4px}
+.act{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;padding:6px 10px;font-weight:700;font-size:14px}
+table.cmp{border-collapse:collapse;width:100%;font-size:13px}table.cmp td,table.cmp th{border-top:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}table.cmp th{color:var(--navy)}
+table.cmp td:first-child{color:var(--muted);white-space:nowrap}
+.est{font-size:11px;color:var(--muted);font-style:italic}
 footer{font-size:12px;color:var(--muted);text-align:center;padding:10px 16px 30px;line-height:1.5}
 footer a,.about a{color:var(--navy)}
 </style>
@@ -91,7 +121,7 @@ footer a,.about a{color:var(--navy)}
  <div class="brand">Braves Farm Report</div>
  <h1>BFR College Draft Board</h1>
  <div class="sub" id="sub"></div>
- <nav><button data-t="hitters" class="on">Hitters</button><button data-t="pitchers">Pitchers</button><button data-t="about">How it works</button></nav>
+ <nav><button data-t="hitters" class="on">Hitters</button><button data-t="pitchers">Pitchers</button><button data-t="mm">Model vs. Market</button><button data-t="about">How it works</button></nav>
 </div></header>
 <div class="redbar"></div>
 <main class="wrap">
@@ -108,6 +138,30 @@ footer a,.about a{color:var(--navy)}
   <div class="legend"><span><i class="d1"></i>Day 1 (Rds 1–2)</span><span><i class="d2"></i>Day 2 (Rds 3–10)</span><span><i class="d3"></i>Day 3 (Rds 11–20)</span></div>
   <div class="count" id="count"></div>
   <div class="list" id="list"></div>
+ </div>
+ <div id="mm" hidden>
+  <div class="mm-intro"><b>Model vs. Market</b> lists 2027-eligible players whose projected pro skill looks higher than where the draft is likely to take them. These are research hypotheses to check with scouting, not verdicts on players. Draft ranges and pro projections are model estimates.</div>
+  <div class="subnav"><button data-v="cases" class="on">Where our board disagrees</button><button data-v="test">How we tested it</button></div>
+  <div id="mmcases">
+   <div class="controls mm-filters">
+    <input id="mq" type="search" placeholder="Search player or school" aria-label="Search player or school">
+    <select id="mk" aria-label="Hitters or pitchers"><option value="">Hitters and pitchers</option><option value="H">Hitters</option><option value="P">Pitchers</option></select>
+    <select id="mcall" aria-label="Type of case"><option value="flag">Bargain + Upside cases</option><option value="Bargain">Bargain cases</option><option value="Upside">Upside cases</option><option value="Market higher">Market higher than model</option><option value="all">Everyone in the pool</option></select>
+    <select id="msort" aria-label="Sort"><option value="gap">Sort: biggest gap</option><option value="pdr">Sort: draft chance</option><option value="grade">Sort: BFR Grade</option><option value="srank">Sort: stats-only rank</option></select>
+   </div>
+   <details class="more"><summary>More filters</summary><div class="controls mm-filters">
+    <select id="mpos" aria-label="Position"></select>
+    <select id="mcls" aria-label="Class"><option value="">All classes</option><option>Jr.</option><option>Sr.</option></select>
+    <select id="mrng" aria-label="Expected draft range"><option value="">Any expected range</option><option>Day 1</option><option>Day 2</option><option>Day 3</option><option>Likely undrafted</option></select>
+    <select id="msch" aria-label="Schedule strength"><option value="">Any schedule</option><option>Top third</option><option>Middle third</option><option>Bottom third</option></select>
+    <select id="mconf" aria-label="Confidence"><option value="">Any confidence</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="mprio" aria-label="Scouting priority"><option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+   </div></details>
+   <div class="count" id="mcount"></div>
+   <div class="list" id="mlist"></div>
+   <div class="cmpbar" id="cmpbar"><span id="cmpn"></span><span><button class="clr" id="cmpclr">Clear</button> <button id="cmpgo">Compare</button></span></div>
+  </div>
+  <div id="mmtest" class="about" hidden></div>
  </div>
  <div id="about" class="about" hidden></div>
 </main>
@@ -172,8 +226,93 @@ $('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r&&r
 ['q','pos','sort'].forEach(i=>$('#'+i).addEventListener('input',render));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));tab=b.dataset.t;
- const ab=tab==='about';$('#board').hidden=ab;$('#about').hidden=!ab;
- if(!ab){$('#q').value='';posOptions();render()}window.scrollTo(0,0)});
+ const ab=tab==='about',mm=tab==='mm';$('#board').hidden=ab||mm;$('#about').hidden=!ab;$('#mm').hidden=!mm;
+ if(mm){mmInit()}else if(!ab){$('#q').value='';posOptions();render()}window.scrollTo(0,0)});
+
+// ---------- Model vs. Market ----------
+let mmReady=false,cmp=[];
+const MM=()=>DATA.mm;
+const fmtS=(l,v)=>v==null?'–':typeof v==='string'?v:(l.includes('%')?(v*100).toFixed(1)+'%':(['AVG','OBP','SLG','Opp AVG'].includes(l)?v.toFixed(3).replace(/^0(?=\.)/,''):(['ERA','FIP'].includes(l)?v.toFixed(2):v)));
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+const keyOf=p=>p.k+'|'+p.team+'|'+p.name;
+function mmInit(){
+ if(!mmReady){
+  const ps=[...new Set(MM().players.map(p=>p.pos))].filter(x=>x&&x!=='—').sort();
+  $('#mpos').innerHTML='<option value="">All positions</option>'+ps.map(p=>`<option>${p}</option>`).join('');
+  ['mq','mk','mcall','mpos','mcls','mrng','msch','mconf','mprio','msort'].forEach(i=>$('#'+i).addEventListener('input',mmRender));
+  document.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.subnav button').forEach(x=>x.classList.toggle('on',x===b));const t=b.dataset.v==='test';$('#mmcases').hidden=t;$('#mmtest').hidden=!t;if(t)mmTest()});
+  $('#mlist').addEventListener('click',e=>{const c=e.target.closest('input[type=checkbox]');const r=e.target.closest('.mrow');if(!r)return;const p=MM().players[+r.dataset.i];
+   if(c){const k=keyOf(p);if(c.checked){if(cmp.length>=3){c.checked=false;alertLimit();return}cmp.push(k)}else cmp=cmp.filter(x=>x!==k);cmpBar();return}showCase(p)});
+  $('#cmpclr').onclick=()=>{cmp=[];mmRender();cmpBar()};$('#cmpgo').onclick=showCompare;
+  mmReady=true}
+ mmRender();cmpBar()}
+function alertLimit(){$('#cmpn').textContent='Compare up to 3 players';}
+function cmpBar(){$('#cmpbar').style.display=cmp.length?'flex':'none';$('#cmpn').textContent=`${cmp.length} selected`+(cmp.length<2?' · pick at least 2':'');$('#cmpgo').disabled=cmp.length<2}
+function gauge(p){
+ const a=Math.min(p.plo_p,99),b=Math.max(p.phi_p,1);
+ return `<div class="gauge" title="Projected early-pro skill percentile"><div class="rng" style="left:${a}%;width:${Math.max(b-a,1)}%"></div><div class="sl" style="left:calc(${p.slot}% - 2px)"></div><div class="pt" style="left:calc(${p.pro}% - 2px)"></div></div>
+ <div class="glab"><span style="color:var(--red);font-weight:700">■</span> projected ${ord(p.pro)} pct · <span style="color:var(--navy);font-weight:700">■</span> typical at his likely slot ${ord(p.slot)} · shaded: likely range</div>`}
+function mmFilter(){
+ const v=id=>$('#'+id).value,q=v('mq').trim().toLowerCase(),c=v('mcall');
+ let L=MM().players.map((p,i)=>({...p,i})).filter(p=>(!q||(p.name+' '+p.school+' '+p.team).toLowerCase().includes(q))&&(!v('mk')||p.k===v('mk'))
+  &&(c==='all'||(c==='flag'?['Bargain','Upside'].includes(p.call):p.call===c))&&(!v('mpos')||p.pos===v('mpos'))&&(!v('mcls')||p.cls===v('mcls'))
+  &&(!v('mrng')||p.rng===v('mrng'))&&(!v('msch')||p.sched===v('msch'))&&(!v('mconf')||p.conf===v('mconf'))&&(!v('mprio')||p.prio===v('mprio')));
+ const s=v('msort');
+ L.sort((a,b)=>s==='pdr'?b.pdr-a.pdr:s==='grade'?b.grade-a.grade:s==='srank'?(a.k===b.k?a.srank-b.srank:a.k.localeCompare(b.k)):b.gap-a.gap);
+ return L}
+function mmRender(){
+ const L=mmFilter();const m=MM();
+ $('#mcount').textContent=`${L.length} players · pool of ${m.counts.pool.H} hitters and ${m.counts.pool.P} pitchers · ${m.version}`;
+ $('#mlist').innerHTML=L.map(p=>`<div class="mrow" data-i="${p.i}"><input type="checkbox" aria-label="Compare ${p.name}" ${cmp.includes(keyOf(p))?'checked':''}>
+  <div><div class="nm">${p.name}</div><div class="meta">${p.pos} · ${p.school} · ${p.cls} in 2027 · BFR Grade ${Math.round(p.grade)}${p.board?` (#${p.board} on board)`:''}</div>
+  <div class="badges"><span class="bdg b-${p.call.replace(/ /g,'')}">${p.call}</span>${p.conf&&['Bargain','Upside'].includes(p.call)?`<span class="bdg">Confidence: ${p.conf}</span><span class="bdg">Priority: ${p.prio}</span>`:''}<span class="bdg">${p.rng} · ${Math.round(p.pdr*100)}% draft chance</span></div>
+  ${gauge(p)}</div></div>`).join('')||'<div class="mrow"><div></div><div class="meta">No players match these filters.</div></div>'}
+function statGrid(arr){return `<div class="stats">${arr.map(([l,v])=>`<div class="st"><div class="v">${fmtS(l,v)}</div><div class="l">${l}</div></div>`).join('')}</div>`}
+function showCase(p){
+ const H=p.k==='H',flag=['Bargain','Upside'].includes(p.call);
+ const callTxt={Bargain:'Bargain case: the gap holds up and the evidence is strong.',Upside:'Upside case: a big gap, but key evidence is thin or the market may let him go undrafted.','Market higher':'The market model likes him more than his projected pro skill does.','Market already high':'The market already expects him on Day 1, so there\'s no bargain to find.','No disagreement':'The model and the market roughly agree.','Not enough data':'Not enough playing time over the last three seasons to judge.'}[p.call];
+ $('#sheet').innerHTML=`<div class="sh-top"><button class="x" aria-label="Close">×</button><h2>${p.name}</h2><div class="meta">${p.pos} · ${p.team} · ${p.cls} in 2027</div></div>
+ <div class="sec"><div class="badges"><span class="bdg b-${p.call.replace(/ /g,'')}">${p.call}</span>${flag?`<span class="bdg">Confidence: ${p.conf}</span><span class="bdg">Scouting priority: ${p.prio}</span>`:''}</div><p class="note" style="margin-top:8px">${callTxt}</p>
+ <div class="big"><div class="tile"><div class="v">${Math.round(p.grade)}</div><div class="l">BFR College Grade · #${p.grank} among eligible ${H?'hitters':'pitchers'}${p.board?` · #${p.board} on board`:''}</div></div>
+ <div class="tile"><div class="v">${Math.round(p.pdr*100)}%</div><div class="l">Draft chance (top 20 rounds) · <span class="est">model estimate</span></div></div>
+ <div class="tile"><div class="v">${p.rng==='Likely undrafted'?'—':p.plo+'–'+p.phi}</div><div class="l">Likely pick range if drafted · ${p.rng} · <span class="est">model estimate</span></div></div></div></div>
+ <div class="sec"><h3>Pro translation</h3>${gauge(p)}<p class="note">Projected early-pro skill (strikeout, walk and power rates in the first two pro seasons, adjusted for level) as a percentile of 2018–25 D1 draftees. Gap vs. his likely slot: <b>${p.gap>=0?'+':''}${p.gap.toFixed(2)} SD</b> (model range ${p.glo>=0?'+':''}${p.glo.toFixed(2)} to ${p.ghi>=0?'+':''}${p.ghi.toFixed(2)}). Stats-only rank in this pool: #${p.srank}.</p></div>
+ ${p.ev.length?`<div class="sec"><h3>Why the model disagrees</h3>${p.reasons.length?`<div class="badges" style="margin-bottom:8px">${p.reasons.map(r=>`<span class="bdg">${r}</span>`).join('')}</div>`:''}<ul class="ev">${p.ev.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+ ${p.counter?`<div class="sec"><h3>Strongest counterargument</h3><div class="counter">${p.counter}</div>${(p.cons.length||p.wrong.length)?`<div class="sgrp">Ways the model could be wrong</div><ul class="ev">${[...p.cons,...p.wrong].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`:''}
+ ${p.qs.length?`<div class="sec"><h3>Scouting questions</h3><ul class="ev">${p.qs.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+ ${flag?`<div class="sec"><h3>Recommended action</h3><span class="act">${p.action}</span></div>`:''}
+ <div class="sec"><h3>Data quality</h3><p class="note">${p.vol.toLocaleString()} ${H?'plate appearances':'batters faced'} over 2024–26 · schedule strength: ${p.sched} of D1${flag?` · confidence ${p.conf}`:''}.</p></div>
+ ${p.stats.length?`<div class="sec"><h3>2026 season</h3>${statGrid(p.stats)}${p.vs.length?`<div class="sgrp">Against top-third opponents, 2025–26</div>${statGrid(p.vs)}`:''}<p class="note">Contact, whiff and CSW rates come from pitch sequences, which cover most but not all games.</p></div>`:''}
+ <div class="sec"><h3>2027 eligibility</h3><p class="note">${p.elig}</p></div>`;
+ $('#sheet').style.display='block';$('#bg').style.display='block';$('#sheet .x').onclick=close}
+function showCompare(){
+ const P=cmp.map(k=>MM().players.find(p=>keyOf(p)===k)).filter(Boolean);if(P.length<2)return;
+ const rows=[['Type',p=>p.k==='H'?'Hitter':'Pitcher'],['School',p=>p.school],['Position',p=>p.pos],['Class (2027)',p=>p.cls],['Case',p=>p.call],['Confidence',p=>['Bargain','Upside'].includes(p.call)?p.conf:'–'],['Priority',p=>p.prio],
+  ['BFR Grade',p=>Math.round(p.grade)+` (#${p.grank})`],['Stats-only rank',p=>'#'+p.srank],['Draft chance (est.)',p=>Math.round(p.pdr*100)+'%'],['Expected range (est.)',p=>p.rng],['Likely picks (est.)',p=>p.rng==='Likely undrafted'?'—':p.plo+'–'+p.phi],
+  ['Projected pro skill (est.)',p=>ord(p.pro)+' pct ('+ord(p.plo_p)+'–'+ord(p.phi_p)+')'],['Typical at slot (est.)',p=>ord(p.slot)+' pct'],['Gap vs. slot (est.)',p=>(p.gap>=0?'+':'')+p.gap.toFixed(2)+' SD'],['Schedule',p=>p.sched],['Sample (3 yrs)',p=>p.vol.toLocaleString()+(p.k==='H'?' PA':' BF')],
+  ['Action',p=>p.action]];
+ const st=[...new Set(P.flatMap(p=>p.stats.map(s=>s[0])))];
+ $('#sheet').innerHTML=`<div class="sh-top"><button class="x" aria-label="Close">×</button><h2>Compare</h2><div class="meta">Model estimates are labeled; stats are 2026.</div></div>
+ <div class="sec" style="overflow-x:auto"><table class="cmp"><tr><th></th>${P.map(p=>`<th>${p.name}</th>`).join('')}</tr>${rows.map(([l,f])=>`<tr><td>${l}</td>${P.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}
+ ${st.map(l=>`<tr><td>2026 ${l}</td>${P.map(p=>{const x=p.stats.find(s=>s[0]===l);return `<td>${x?fmtS(l,x[1]):'–'}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+ $('#sheet').style.display='block';$('#bg').style.display='block';$('#sheet .x').onclick=close}
+function mmTest(){
+ const m=MM(),B=m.backtest,sg=v=>v==null?'–':(v>=0?'+':'')+v.toFixed(2),G=['Overlooked flag','Performance only','Market favorites','Random (same pool)'],GL={'Overlooked flag':'Model flag','Performance only':'Stats-only ranking','Market favorites':'Market favorites','Random (same pool)':'Random from the pool'};
+ const tbl=(M,k)=>`<table><tr><th>Group (same size, same pool)</th><th>Drafted</th><th>Evaluated</th><th>Early pro skill vs. same-pick peers</th></tr>${G.map(g=>{const r=M[k][g];return `<tr><td>${GL[g]}</td><td>${Math.round(r.drafted*100)}%</td><td>${r.evaluated}</td><td>${sg(r.vs_slot_sd)} SD${M===B.loo&&B.ci[k][g]?` (90% range ${sg(B.ci[k][g][0])} to ${sg(B.ci[k][g][1])})`:''}</td></tr>`}).join('')}</table>`;
+ const ct=k=>`<table><tr><th>Kind of case</th><th>Draftees</th><th>Early pro skill vs. slot</th></tr>${Object.entries(m.casetests[k]).map(([g,v])=>`<tr><td>${g}</td><td>${v.n}</td><td>${sg(v.mean)} SD (${sg(v.lo)} to ${sg(v.hi)})</td></tr>`).join('')}</table>`;
+ const c=m.counts;
+ $('#mmtest').innerHTML=`<h2>The question</h2><p>Which 2027-eligible D1 players show more pro-relevant skill than their likely draft position reflects? The tab keeps five things separate: the BFR College Grade (college performance), projected pro skill with a range, the estimated draft position, the gap between the two, and confidence in the evidence.</p>
+ <h2>Definition of a case</h2><p>A player is flagged when his projected early-pro skill is clearly above what's typical for players taken where the market is likely to take him. "Clearly" means the top 10% of gaps among players who are draftable (at least a 10% draft chance), not expected on Day 1, and have enough playing time. <b>Bargain</b> cases also have strong evidence (three-year sample, multiple seasons, pitch-by-pitch data) and a real chance to be drafted. Everything else flagged is an <b>Upside</b> case.</p>
+ <h2>The player pool</h2><p>${c.eligible.H.toLocaleString()} hitters and ${c.eligible.P.toLocaleString()} pitchers are eligible and have stats. The pool is the 500 most likely draftees on each side by the market model, plus everyone on the public board: ${c.pool.H} hitters and ${c.pool.P} pitchers. In past classes, a 500-deep preseason list held about 70–75% of the D1 players eventually drafted in the top 20 rounds; most of the rest broke out in their draft year. ${c.enough.H+c.enough.P} pool players have enough data (150+ PA or BF over three seasons); ${c.candidates.H+c.candidates.P} are draftable, not expected on Day 1, and eligible to be flagged; ${c.flagged.H+c.flagged.P} were flagged.</p>
+ <p>Removed before scoring: ${c.excluded.map(e=>e.name+' ('+e.reason.charAt(0).toLowerCase()+e.reason.slice(1)+')').join('; ')}.</p>
+ <h2>How it was built</h2><p>Every D1 season from 2017 to 2026 was rebuilt from play-by-play and checked against official stats (rate stats matched at .95–.99 correlations). About 3,500 D1 draftees from 2018–2026 were linked to their college seasons and their pro careers through 2026. Two separate models were trained: a market model for draft chance and likely pick, and a pro-skill model for early pro strikeout, walk and power rates. Both use only information available before each draft season.</p>
+ <h2>Backtest: 2018–2025 classes</h2><p>Each class was scored from preseason data with that class left out of training. Results are for flagged players who were drafted and played enough pro ball to evaluate.</p><h3 style="font-size:15px;color:var(--navy)">Hitters</h3>${tbl(B.loo,'H')}<h3 style="font-size:15px;color:var(--navy)">Pitchers</h3>${tbl(B.loo,'P')}
+ <p>A stricter version that only learned from earlier classes (2022–25) gave similar results: hitters ${sg(B.forward.H['Overlooked flag'].vs_slot_sd)} SD, pitchers ${sg(B.forward.P['Overlooked flag'].vs_slot_sd)} SD. The market model is well calibrated: when it said 27%, about 27% were drafted.</p>
+ <h2>Testing each kind of case</h2><p>For every D1 draftee with early pro data, how did players like this perform against their draft slot? Positive means the market under-rated them. Only the hitter schedule and contact findings are clearly above zero; the rest are shown as hypotheses.</p><h3 style="font-size:15px;color:var(--navy)">Hitters</h3>${ct('H')}<h3 style="font-size:15px;color:var(--navy)">Pitchers</h3>${ct('P')}
+ <p>Premium positions show negative because the pro measure only covers hitting; defensive value isn't in it.</p>
+ <h2>Limits</h2><p>Most flagged players in past classes went undrafted, so their pro outcomes are unknown and the results rest on the ones teams did draft. The flag was not clearly better than a plain stats-only ranking; its value is the added market context and evidence checks. The edge shows up in early pro skill, not in faster promotion. No velocity, spin, exit velocity, defense or medical data is public for college players. Draft chances and pick ranges are model estimates, not reports of team interest. Eligibility was screened against the 2026 draft, MLB transaction records and college history; players with unusual histories are noted on their cards.</p>
+ <h2>Version</h2><p>${m.version}. The list will be graded against the July 2027 draft.</p>`}
+
 $('#about').innerHTML=`
 <h2>What this is</h2>
 <p>A statistical draft board for Division I players eligible for the 2027 MLB Draft: the top 200 hitters and top 200 pitchers by BFR College Grade, each with a chance of going on each day of the draft. Everything is calculated from public data with original formulas.</p>
