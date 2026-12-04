@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BFR College Draft Board</title>
-<meta name="description" content="Top 200 Division I hitters and pitchers for the 2027 MLB Draft, with BFR grades and draft-day chances. By Daniel Davis, Braves Farm Report.">
+<meta name="description" content="Division I hitters and pitchers for the 2027 MLB Draft: top 200 of each by BFR grade with draft-day chances, plus a 1,066-player Model vs. Market view. By Daniel Davis, Braves Farm Report.">
 <style>
 :root{--navy:#17335F;--red:#D62828;--ink:#1b2430;--muted:#5d6878;--line:#d9dee5;--bg:#f5f7fa;--card:#fff}
 *{box-sizing:border-box}
@@ -141,7 +141,7 @@ footer a,.about a{color:var(--navy)}
  </div>
  <div id="mm" hidden>
   <div class="mm-intro"><b>Model vs. Market</b> lists 2027-eligible players whose projected pro skill looks higher than where the draft is likely to take them. These are research hypotheses to check with scouting, not verdicts on players. Draft ranges and pro projections are model estimates.</div>
-  <div class="subnav"><button data-v="cases" class="on">Where our board disagrees</button><button data-v="test">How we tested it</button></div>
+  <div class="subnav"><button data-v="cases" class="on">The Gaps</button><button data-v="test">How we tested it</button></div>
   <div id="mmcases">
    <div class="controls mm-filters">
     <input id="mq" type="search" placeholder="Search player or school" aria-label="Search player or school">
@@ -177,7 +177,7 @@ const $=s=>document.querySelector(s);
 const pct=x=>x==null?'–':Math.round(x*100)+'%';
 const f3=x=>x==null?'–':x.toFixed(3).replace(/^0/,'');
 let tab='hitters',open=null;
-function setSub(){$('#sub').textContent=`2027 MLB Draft · Division I · Top 200 hitters and 200 pitchers · Updated ${new Date(DATA.meta.updated+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`}
+function setSub(){$('#sub').textContent=`2027 MLB Draft · Division I · Top 200 hitters and 200 pitchers · ${(DATA.mm?DATA.mm.players.length:0).toLocaleString()} players in Model vs. Market · Updated ${new Date(DATA.meta.updated+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`}
 function posOptions(){
  const ps=[...new Set(DATA[tab].map(p=>p.pos))].filter(Boolean).sort();
  $('#pos').innerHTML='<option value="">All positions</option>'+ps.map(p=>`<option>${p}</option>`).join('');
@@ -300,22 +300,16 @@ function mmTest(){
  const m=MM(),B=m.backtest,sg=v=>v==null?'–':(v>=0?'+':'')+v.toFixed(2),G=['Overlooked flag','Performance only','Market favorites','Random (same pool)'],GL={'Overlooked flag':'Model flag','Performance only':'Stats-only ranking','Market favorites':'Market favorites','Random (same pool)':'Random from the pool'};
  const tbl=(M,k)=>`<table><tr><th>Group (same size, same pool)</th><th>Drafted</th><th>Evaluated</th><th>Early pro skill vs. same-pick peers</th></tr>${G.map(g=>{const r=M[k][g];return `<tr><td>${GL[g]}</td><td>${Math.round(r.drafted*100)}%</td><td>${r.evaluated}</td><td>${sg(r.vs_slot_sd)} SD${M===B.loo&&B.ci[k][g]?` (90% range ${sg(B.ci[k][g][0])} to ${sg(B.ci[k][g][1])})`:''}</td></tr>`}).join('')}</table>`;
  const ct=k=>`<table><tr><th>Kind of case</th><th>Draftees</th><th>Early pro skill vs. slot</th></tr>${Object.entries(m.casetests[k]).map(([g,v])=>`<tr><td>${g}</td><td>${v.n}</td><td>${sg(v.mean)} SD (${sg(v.lo)} to ${sg(v.hi)})</td></tr>`).join('')}</table>`;
- const c=m.counts;
- $('#mmtest').innerHTML=`<h2>The question</h2><p>Which 2027-eligible D1 players show more pro-relevant skill than their likely draft position reflects? The tab keeps five things separate: the BFR College Grade (college performance), projected pro skill with a range, the estimated draft position, the gap between the two, and confidence in the evidence.</p>
- <h2>Definition of a case</h2><p>A player is flagged when his projected early-pro skill is clearly above what's typical for players taken where the market is likely to take him. "Clearly" means the top 10% of gaps among players who are draftable (at least a 10% draft chance), not expected on Day 1, and have enough playing time. <b>Bargain</b> cases also have strong evidence (three-year sample, multiple seasons, pitch-by-pitch data) and a real chance to be drafted. Everything else flagged is an <b>Upside</b> case.</p>
- <h2>The player pool</h2><p>${c.eligible.H.toLocaleString()} hitters and ${c.eligible.P.toLocaleString()} pitchers are eligible and have stats. The pool is the 500 most likely draftees on each side by the market model, plus everyone on the public board: ${c.pool.H} hitters and ${c.pool.P} pitchers. In past classes, a 500-deep preseason list held about 70–75% of the D1 players eventually drafted in the top 20 rounds; most of the rest broke out in their draft year. ${c.enough.H+c.enough.P} pool players have enough data (150+ PA or BF over three seasons); ${c.candidates.H+c.candidates.P} are draftable, not expected on Day 1, and eligible to be flagged; ${c.flagged.H+c.flagged.P} were flagged.</p>
- <p>Removed before scoring: ${c.excluded.map(e=>e.name+' ('+e.reason.charAt(0).toLowerCase()+e.reason.slice(1)+')').join('; ')}.</p>
- <h2>How it was built</h2><p>Every D1 season from 2017 to 2026 was rebuilt from play-by-play and checked against official stats (rate stats matched at .95–.99 correlations). About 3,500 D1 draftees from 2018–2026 were linked to their college seasons and their pro careers through 2026. Two separate models were trained: a market model for draft chance and likely pick, and a pro-skill model for early pro strikeout, walk and power rates. Both use only information available before each draft season.</p>
- <h2>Backtest: 2018–2025 classes</h2><p>Each class was scored from preseason data with that class left out of training. Results are for flagged players who were drafted and played enough pro ball to evaluate.</p><h3 style="font-size:15px;color:var(--navy)">Hitters</h3>${tbl(B.loo,'H')}<h3 style="font-size:15px;color:var(--navy)">Pitchers</h3>${tbl(B.loo,'P')}
+ $('#mmtest').innerHTML=`<h2>Checking the data</h2><p>Every D1 season from 2017 to 2026 was rebuilt from play-by-play and compared with official stats. Rate stats matched at .95–.99 correlations.</p>
+ <h2>Backtest: 2018–2025 classes</h2><p>Each past class was scored using only preseason information, with that class left out of training. The model's flagged players were compared with three groups of the same size from the same pool: a stats-only ranking, the market's favorites and a random pick. Results are for players who were drafted and played enough pro ball to evaluate, measured as early pro skill against players taken at the same pick.</p><h3 style="font-size:15px;color:var(--navy)">Hitters</h3>${tbl(B.loo,'H')}<h3 style="font-size:15px;color:var(--navy)">Pitchers</h3>${tbl(B.loo,'P')}
  <p>A stricter version that only learned from earlier classes (2022–25) gave similar results: hitters ${sg(B.forward.H['Overlooked flag'].vs_slot_sd)} SD, pitchers ${sg(B.forward.P['Overlooked flag'].vs_slot_sd)} SD. The market model is well calibrated: when it said 27%, about 27% were drafted.</p>
  <h2>Testing each kind of case</h2><p>For every D1 draftee with early pro data, how did players like this perform against their draft slot? Positive means the market under-rated them. Only the hitter schedule and contact findings are clearly above zero; the rest are shown as hypotheses.</p><h3 style="font-size:15px;color:var(--navy)">Hitters</h3>${ct('H')}<h3 style="font-size:15px;color:var(--navy)">Pitchers</h3>${ct('P')}
  <p>Premium positions show negative because the pro measure only covers hitting; defensive value isn't in it.</p>
- <h2>Limits</h2><p>Most flagged players in past classes went undrafted, so their pro outcomes are unknown and the results rest on the ones teams did draft. The flag was not clearly better than a plain stats-only ranking; its value is the added market context and evidence checks. The edge shows up in early pro skill, not in faster promotion. No velocity, spin, exit velocity, defense or medical data is public for college players. Draft chances and pick ranges are model estimates, not reports of team interest. Eligibility was screened against the 2026 draft, MLB transaction records and college history; players with unusual histories are noted on their cards.</p>
- <h2>Version</h2><p>${m.version}. The list will be graded against the July 2027 draft.</p>`}
+ <h2>Limits of the test</h2><p>Most flagged players in past classes went undrafted, so their pro outcomes are unknown and the results rest on the ones teams did draft. The flag was not clearly better than a plain stats-only ranking. The edge shows up in early pro skill, not in faster promotion. The 2027 list will be graded against the July 2027 draft.</p>`}
 
 $('#about').innerHTML=`
 <h2>What this is</h2>
-<p>A statistical draft board for Division I players eligible for the 2027 MLB Draft: the top 200 hitters and top 200 pitchers by BFR College Grade, each with a chance of going on each day of the draft. Everything is calculated from public data with original formulas.</p>
+<p>A statistical draft board for Division I players eligible for the 2027 MLB Draft: the top 200 hitters and top 200 pitchers by BFR College Grade, each with a chance of going on each day of the draft. The Model vs. Market tab goes deeper, covering about 1,000 hitters and pitchers. Everything is calculated from public data with original formulas.</p>
 <h2>BFR College Grade (0–100)</h2>
 <p>Each part of a player's game is scored as a percentile against D1 peers, then combined into one grade where 100 is best. Hitter grades are built mostly on park- and opponent-adjusted hitting, plus contact, power, approach, position, speed and age. Pitcher grades are built mostly on adjusted run-prevention skill and strikeout-minus-walk ability, plus swing-and-miss, workload, control and age. Recent seasons count most, and small samples are pulled toward average.</p>
 <h2>College-specific adjustments</h2>
